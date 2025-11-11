@@ -1,3 +1,5 @@
+'use client';
+
 import {
   Table,
   TableBody,
@@ -9,7 +11,7 @@ import {
 import { PageHeader } from '@/components/page-header';
 import { Button } from '@/components/ui/button';
 import { PlusCircle, MoreHorizontal } from 'lucide-react';
-import { leaveRequests } from '@/lib/mock-data';
+import { leaveRequests as initialLeaveRequests, LeaveRequest, employees } from '@/lib/mock-data';
 import { Badge } from '@/components/ui/badge';
 import {
   DropdownMenu,
@@ -19,6 +21,15 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Card, CardContent } from '@/components/ui/card';
+import { useState } from 'react';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '@/components/ui/dialog';
+import { AddLeaveRequestForm } from '@/components/add-leave-request-form';
 
 const getStatusBadgeVariant = (status: 'Pending' | 'Approved' | 'Rejected') => {
   switch (status) {
@@ -32,16 +43,47 @@ const getStatusBadgeVariant = (status: 'Pending' | 'Approved' | 'Rejected') => {
 };
 
 export default function LeavePage() {
+  const [leaveRequests, setLeaveRequests] = useState<LeaveRequest[]>(initialLeaveRequests);
+  const [isAddDialogOpen, setAddDialogOpen] = useState(false);
+
+  const handleUpdateRequestStatus = (id: string, status: 'Approved' | 'Rejected') => {
+    setLeaveRequests(leaveRequests.map(req => req.id === id ? { ...req, status } : req));
+  };
+
+  const handleAddLeaveRequest = (newRequestData: Omit<LeaveRequest, 'id' | 'status' | 'employeeName'>) => {
+    const employee = employees.find(e => e.id === newRequestData.employeeId);
+    if (!employee) return;
+
+    const newRequest: LeaveRequest = {
+      ...newRequestData,
+      id: `LR${String(leaveRequests.length + 1).padStart(3, '0')}`,
+      employeeName: employee.name,
+      status: 'Pending',
+    };
+    setLeaveRequests([...leaveRequests, newRequest]);
+    setAddDialogOpen(false);
+  }
+
   return (
     <>
       <PageHeader
         title="Leave Requests"
         description="Review and manage employee leave requests."
       >
-        <Button>
-          <PlusCircle className="mr-2 h-4 w-4" />
-          New Request
-        </Button>
+        <Dialog open={isAddDialogOpen} onOpenChange={setAddDialogOpen}>
+          <DialogTrigger asChild>
+            <Button>
+              <PlusCircle className="mr-2 h-4 w-4" />
+              New Request
+            </Button>
+          </DialogTrigger>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Submit Leave Request</DialogTitle>
+            </DialogHeader>
+            <AddLeaveRequestForm onSubmit={handleAddLeaveRequest} employees={employees} />
+          </DialogContent>
+        </Dialog>
       </PageHeader>
       <Card>
         <CardContent>
@@ -86,8 +128,8 @@ export default function LeavePage() {
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
                         <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                        <DropdownMenuItem>Approve</DropdownMenuItem>
-                        <DropdownMenuItem>Reject</DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => handleUpdateRequestStatus(request.id, 'Approved')}>Approve</DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => handleUpdateRequestStatus(request.id, 'Rejected')}>Reject</DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
                   </TableCell>
