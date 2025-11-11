@@ -47,7 +47,9 @@ export default function LeavePage() {
   const [isAddDialogOpen, setAddDialogOpen] = useState(false);
 
   const handleUpdateRequestStatus = (id: string, status: 'Approved' | 'Rejected') => {
-    setLeaveRequests(leaveRequests.map(req => req.id === id ? { ...req, status } : req));
+    setLeaveRequests(currentRequests =>
+      currentRequests.map(req => (req.id === id ? { ...req, status } : req))
+    );
   };
 
   const handleAddLeaveRequest = (newRequestData: Omit<LeaveRequest, 'id' | 'status' | 'employeeName'>) => {
@@ -60,7 +62,7 @@ export default function LeavePage() {
       employeeName: employee.name,
       status: 'Pending',
     };
-    setLeaveRequests([...leaveRequests, newRequest]);
+    setLeaveRequests(currentRequests => [...currentRequests, newRequest]);
     setAddDialogOpen(false);
   }
 
@@ -128,8 +130,8 @@ export default function LeavePage() {
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
                         <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                        <DropdownMenuItem onClick={() => handleUpdateRequestStatus(request.id, 'Approved')}>Approve</DropdownMenuItem>
-                        <DropdownMenuItem onClick={() => handleUpdateRequestStatus(request.id, 'Rejected')}>Reject</DropdownMenuItem>
+                        <DropdownMenuItem disabled={request.status === 'Approved'} onClick={() => handleUpdateRequestStatus(request.id, 'Approved')}>Approve</DropdownMenuItem>
+                        <DropdownMenuItem disabled={request.status === 'Rejected'} onClick={() => handleUpdateRequestStatus(request.id, 'Rejected')}>Reject</DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
                   </TableCell>
