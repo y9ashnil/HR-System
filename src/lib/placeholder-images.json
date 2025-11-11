@@ -1,3 +1,40 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "hr-user-avatar",
+      "description": "Avatar for the logged in HR user",
+      "imageUrl": "https://images.unsplash.com/photo-1693039537350-3bba6975add7?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxwZXJzb24lMjBmYWNlfGVufDB8fHx8MTc2Mjc3NzAxMXww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "person face"
+    },
+    {
+      "id": "employee-1-avatar",
+      "description": "Avatar for employee Alice Johnson",
+      "imageUrl": "https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHx3b21hbiUyMGZhY2V8ZW58MHx8fHwxNzYyODU4ODE4fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "woman face"
+    },
+    {
+      "id": "employee-2-avatar",
+      "description": "Avatar for employee Bob Williams",
+      "imageUrl": "https://images.unsplash.com/photo-1619182597083-17bda72c1d56?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxtYW4lMjBmYWNlfGVufDB8fHx8MTc2MjgyNDU3MHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "man face"
+    },
+    {
+      "id": "employee-3-avatar",
+      "description": "Avatar for employee Charlie Brown",
+      "imageUrl": "https://images.unsplash.com/photo-1656339781704-0afb3becfd90?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxtYW4lMjBmYWNlJTIwcG9ydHJhaXR8ZW58MHx8fHwxNzYyODg0OTE1fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "man face portrait"
+    },
+    {
+      "id": "employee-4-avatar",
+      "description": "Avatar for employee Diana Miller",
+      "imageUrl": "https://images.unsplash.com/photo-1611232658157-24e53cb53a7a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHx3b21hbiUyMGZhY2UlMjBwb3J0cmFpdHxlbnwwfHx8fDE3NjI4ODQ5MTV8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "woman face portrait"
+    },
+    {
+      "id": "employee-5-avatar",
+      "description": "Avatar for employee Ethan Davis",
+      "imageUrl": "https://images.unsplash.com/photo-1725866546799-4cc16f6cba23?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxtYW4lMjBzbWlsaW5nfGVufDB8fHx8MTc2MjgyNDIwNXww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "man smiling"
+    }
+  ]
 }
