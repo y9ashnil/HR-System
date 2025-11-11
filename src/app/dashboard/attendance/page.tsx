@@ -1,3 +1,5 @@
+'use client';
+
 import {
   Table,
   TableBody,
@@ -7,7 +9,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { PageHeader } from '@/components/page-header';
-import { attendance } from '@/lib/mock-data';
+import { attendance as initialAttendance, Employee } from '@/lib/mock-data';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -19,6 +21,9 @@ import {
   PopoverTrigger,
 } from '@/components/ui/popover';
 import { Calendar } from '@/components/ui/calendar';
+import { useEmployeeContext } from '@/context/employee-context';
+import { useState, useMemo } from 'react';
+import { format, parseISO } from 'date-fns';
 
 const getStatusBadgeVariant = (status: 'Present' | 'Absent' | 'Late') => {
   switch (status) {
@@ -32,6 +37,26 @@ const getStatusBadgeVariant = (status: 'Present' | 'Absent' | 'Late') => {
 };
 
 export default function AttendancePage() {
+  const { employees } = useEmployeeContext();
+  const [searchQuery, setSearchQuery] = useState('');
+  const [selectedDate, setSelectedDate] = useState<Date | undefined>();
+
+  const attendanceWithNames = useMemo(() => {
+    const employeeMap = new Map(employees.map((e: Employee) => [e.id, e.name]));
+    return initialAttendance.map(record => ({
+      ...record,
+      employeeName: employeeMap.get(record.employeeId) || 'Unknown Employee',
+    }));
+  }, [employees]);
+
+  const filteredAttendance = useMemo(() => {
+    return attendanceWithNames.filter(record => {
+      const matchesSearch = record.employeeName.toLowerCase().includes(searchQuery.toLowerCase());
+      const matchesDate = !selectedDate || format(parseISO(record.date), 'yyyy-MM-dd') === format(selectedDate, 'yyyy-MM-dd');
+      return matchesSearch && matchesDate;
+    });
+  }, [attendanceWithNames, searchQuery, selectedDate]);
+
   return (
     <>
       <PageHeader
@@ -45,22 +70,29 @@ export default function AttendancePage() {
               type="search"
               placeholder="Search employees..."
               className="pl-8"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
             />
           </div>
           <Popover>
             <PopoverTrigger asChild>
-              <Button variant="outline" className="gap-2">
+              <Button variant="outline" className="gap-2 w-40 justify-start">
                 <CalendarIcon className="h-4 w-4" />
-                <span>Select Date</span>
+                <span>{selectedDate ? format(selectedDate, 'PPP') : 'Select Date'}</span>
               </Button>
             </PopoverTrigger>
             <PopoverContent className="w-auto p-0" align="end">
               <Calendar
                 mode="single"
+                selected={selectedDate}
+                onSelect={setSelectedDate}
                 initialFocus
               />
             </PopoverContent>
           </Popover>
+           {selectedDate && (
+             <Button variant="ghost" onClick={() => setSelectedDate(undefined)}>Clear</Button>
+           )}
         </div>
       </PageHeader>
       <Card>
@@ -74,7 +106,7 @@ export default function AttendancePage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {attendance.map((record) => (
+              {filteredAttendance.map((record) => (
                 <TableRow key={record.id}>
                   <TableCell className="font-medium">
                     {record.employeeName}
