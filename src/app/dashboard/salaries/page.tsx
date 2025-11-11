@@ -1,3 +1,5 @@
+'use client';
+
 import {
   Table,
   TableBody,
@@ -9,7 +11,7 @@ import {
 import { PageHeader } from '@/components/page-header';
 import { Button } from '@/components/ui/button';
 import { MoreHorizontal, FilePenLine } from 'lucide-react';
-import { employees } from '@/lib/mock-data';
+import { Employee } from '@/lib/mock-data';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -18,6 +20,10 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Card, CardContent } from '@/components/ui/card';
+import { useEmployeeContext } from '@/context/employee-context';
+import { useState } from 'react';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { UpdateSalaryForm, UpdateSalaryFormValues } from '@/components/update-salary-form';
 
 const formatCurrency = (amount: number) => {
   return new Intl.NumberFormat('en-US', {
@@ -27,13 +33,37 @@ const formatCurrency = (amount: number) => {
 };
 
 export default function SalariesPage() {
+  const { employees, setEmployees } = useEmployeeContext();
+  const [isUpdateDialogOpen, setUpdateDialogOpen] = useState(false);
+  const [isHistoryDialogOpen, setHistoryDialogOpen] = useState(false);
+  const [selectedEmployee, setSelectedEmployee] = useState<Employee | null>(null);
+
+  const handleOpenUpdateDialog = (employee: Employee) => {
+    setSelectedEmployee(employee);
+    setUpdateDialogOpen(true);
+  };
+
+  const handleOpenHistoryDialog = (employee: Employee) => {
+    setSelectedEmployee(employee);
+    setHistoryDialogOpen(true);
+  };
+  
+  const handleUpdateSalary = (values: UpdateSalaryFormValues) => {
+    if (selectedEmployee) {
+      setEmployees(employees.map(e => e.id === selectedEmployee.id ? { ...e, salary: values.newSalary } : e));
+      setUpdateDialogOpen(false);
+      setSelectedEmployee(null);
+    }
+  };
+
+
   return (
     <>
       <PageHeader
         title="Employee Salaries"
         description="View and manage employee salary information."
       >
-        <Button>
+        <Button onClick={() => alert('Bulk salary update feature coming soon!')}>
           <FilePenLine className="mr-2 h-4 w-4" />
           Update Salaries
         </Button>
@@ -79,8 +109,8 @@ export default function SalariesPage() {
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
                         <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                        <DropdownMenuItem>View History</DropdownMenuItem>
-                        <DropdownMenuItem>Update Salary</DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => handleOpenHistoryDialog(employee)}>View History</DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => handleOpenUpdateDialog(employee)}>Update Salary</DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
                   </TableCell>
@@ -90,6 +120,37 @@ export default function SalariesPage() {
           </Table>
         </CardContent>
       </Card>
+      
+      {/* Update Salary Dialog */}
+      <Dialog open={isUpdateDialogOpen} onOpenChange={setUpdateDialogOpen}>
+        <DialogContent>
+            <DialogHeader>
+                <DialogTitle>Update Salary for {selectedEmployee?.name}</DialogTitle>
+            </DialogHeader>
+            {selectedEmployee && <UpdateSalaryForm onSubmit={handleUpdateSalary} employee={selectedEmployee} />}
+        </DialogContent>
+      </Dialog>
+      
+      {/* View History Dialog */}
+      <Dialog open={isHistoryDialogOpen} onOpenChange={setHistoryDialogOpen}>
+        <DialogContent>
+            <DialogHeader>
+                <DialogTitle>Salary History for {selectedEmployee?.name}</DialogTitle>
+            </DialogHeader>
+            {selectedEmployee && (
+                <div className="pt-4">
+                    <p className="text-muted-foreground">This is a simplified view. A full history would be shown here.</p>
+                    <div className="mt-4 space-y-2">
+                        <div className="flex justify-between items-center p-2 rounded-md bg-muted/50">
+                           <span>{new Date(selectedEmployee.hireDate).toLocaleDateString()} - Present</span>
+                           <span className="font-semibold">{formatCurrency(selectedEmployee.salary)}</span>
+                        </div>
+                    </div>
+                </div>
+            )}
+        </DialogContent>
+      </Dialog>
+
     </>
   );
 }
