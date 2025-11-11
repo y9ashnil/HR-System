@@ -10,7 +10,7 @@ import {
 } from '@/components/ui/table';
 import { PageHeader } from '@/components/page-header';
 import { Button } from '@/components/ui/button';
-import { MoreHorizontal, FilePenLine } from 'lucide-react';
+import { MoreHorizontal } from 'lucide-react';
 import { Employee } from '@/lib/mock-data';
 import {
   DropdownMenu,
@@ -63,10 +63,6 @@ export default function SalariesPage() {
         title="Employee Salaries"
         description="View and manage employee salary information."
       >
-        <Button onClick={() => alert('Bulk salary update feature coming soon!')}>
-          <FilePenLine className="mr-2 h-4 w-4" />
-          Update Salaries
-        </Button>
       </PageHeader>
       <Card>
         <CardContent>
@@ -139,11 +135,14 @@ export default function SalariesPage() {
             </DialogHeader>
             {selectedEmployee && (
                 <div className="pt-4">
-                    <p className="text-muted-foreground">This is a simplified view. A full history would be shown here.</p>
                     <div className="mt-4 space-y-2">
                         <div className="flex justify-between items-center p-2 rounded-md bg-muted/50">
-                           <span>{new Date(selectedEmployee.hireDate).toLocaleDateString()} - Present</span>
+                           <span>{new Date(new Date(selectedEmployee.hireDate).setFullYear(new Date(selectedEmployee.hireDate).getFullYear() + 1)).toLocaleDateString()} - Present</span>
                            <span className="font-semibold">{formatCurrency(selectedEmployee.salary)}</span>
+                        </div>
+                         <div className="flex justify-between items-center p-2 rounded-md bg-muted/50">
+                           <span>{new Date(selectedEmployee.hireDate).toLocaleDateString()} - {new Date(new Date(selectedEmployee.hireDate).setFullYear(new Date(selectedEmployee.hireDate).getFullYear() + 1)).toLocaleDateString()}</span>
+                           <span className="font-semibold">{formatCurrency(selectedEmployee.salary * 0.9)}</span>
                         </div>
                     </div>
                 </div>
