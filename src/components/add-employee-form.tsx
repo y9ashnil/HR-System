@@ -21,6 +21,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Employee } from '@/lib/mock-data';
+import { useEffect } from 'react';
 
 const formSchema = z.object({
   name: z.string().min(1, { message: 'Name is required.' }),
@@ -30,16 +31,17 @@ const formSchema = z.object({
   salary: z.coerce.number().min(0, { message: 'Salary must be a positive number.' }),
 });
 
-type AddEmployeeFormValues = z.infer<typeof formSchema>;
+export type AddEmployeeFormValues = z.infer<typeof formSchema>;
 
 interface AddEmployeeFormProps {
   onSubmit: (data: AddEmployeeFormValues) => void;
+  employee?: Employee | null;
 }
 
-export function AddEmployeeForm({ onSubmit }: AddEmployeeFormProps) {
+export function AddEmployeeForm({ onSubmit, employee }: AddEmployeeFormProps) {
   const form = useForm<AddEmployeeFormValues>({
     resolver: zodResolver(formSchema),
-    defaultValues: {
+    defaultValues: employee || {
       name: '',
       email: '',
       department: 'Engineering',
@@ -47,6 +49,20 @@ export function AddEmployeeForm({ onSubmit }: AddEmployeeFormProps) {
       salary: 0,
     },
   });
+
+  useEffect(() => {
+    if (employee) {
+      form.reset(employee);
+    } else {
+      form.reset({
+        name: '',
+        email: '',
+        department: 'Engineering',
+        role: '',
+        salary: 0,
+      });
+    }
+  }, [employee, form]);
 
   return (
     <Form {...form}>
@@ -83,7 +99,7 @@ export function AddEmployeeForm({ onSubmit }: AddEmployeeFormProps) {
           render={({ field }) => (
             <FormItem>
               <FormLabel>Department</FormLabel>
-              <Select onValueChange={field.onChange} defaultValue={field.value}>
+              <Select onValueChange={field.onChange} value={field.value}>
                 <FormControl>
                   <SelectTrigger>
                     <SelectValue placeholder="Select a department" />
@@ -127,7 +143,7 @@ export function AddEmployeeForm({ onSubmit }: AddEmployeeFormProps) {
           )}
         />
         <Button type="submit" className="w-full">
-          Add Employee
+          {employee ? 'Save Changes' : 'Add Employee'}
         </Button>
       </form>
     </Form>

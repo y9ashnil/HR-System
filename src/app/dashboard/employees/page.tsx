@@ -22,9 +22,9 @@ import {
   DropdownMenuTrigger,
   DropdownMenuSeparator,
 } from '@/components/ui/dropdown-menu';
-import { Card, CardContent } from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { useState } from 'react';
-import { AddEmployeeForm } from '@/components/add-employee-form';
+import { AddEmployeeForm, AddEmployeeFormValues } from '@/components/add-employee-form';
 import {
   Dialog,
   DialogContent,
@@ -45,52 +45,66 @@ import {
 
 export default function EmployeesPage() {
   const [employees, setEmployees] = useState<Employee[]>(initialEmployees);
-  const [isAddDialogOpen, setAddDialogOpen] = useState(false);
+  const [isAddEditDialogOpen, setAddEditDialogOpen] = useState(false);
   const [isDeleteDialogOpen, setDeleteDialogOpen] = useState(false);
-  const [employeeToDelete, setEmployeeToDelete] = useState<Employee | null>(null);
+  const [isViewDialogOpen, setViewDialogOpen] = useState(false);
+  const [selectedEmployee, setSelectedEmployee] = useState<Employee | null>(null);
 
-  const handleAddEmployee = (newEmployeeData: Omit<Employee, 'id' | 'avatar' | 'status' | 'hireDate'>) => {
-    const newEmployee: Employee = {
-      ...newEmployeeData,
-      id: `EMP${String(employees.length + 1).padStart(3, '0')}`,
-      avatar: `https://picsum.photos/seed/${employees.length + 1}/100/100`,
-      status: 'Active',
-      hireDate: new Date().toISOString().split('T')[0],
-    };
-    setEmployees([...employees, newEmployee]);
-    setAddDialogOpen(false);
+  const handleSaveEmployee = (employeeData: AddEmployeeFormValues) => {
+    if (selectedEmployee) {
+      // Editing existing employee
+      setEmployees(employees.map(e => e.id === selectedEmployee.id ? { ...e, ...employeeData } : e));
+    } else {
+      // Adding new employee
+      const newEmployee: Employee = {
+        ...employeeData,
+        id: `EMP${String(employees.length + 1).padStart(3, '0')}`,
+        avatar: `https://picsum.photos/seed/${employees.length + 1}/100/100`,
+        status: 'Active',
+        hireDate: new Date().toISOString().split('T')[0],
+      };
+      setEmployees([...employees, newEmployee]);
+    }
+    setAddEditDialogOpen(false);
+    setSelectedEmployee(null);
   };
 
   const openDeleteDialog = (employee: Employee) => {
-    setEmployeeToDelete(employee);
+    setSelectedEmployee(employee);
     setDeleteDialogOpen(true);
   };
 
   const handleDeleteEmployee = () => {
-    if (employeeToDelete) {
-      setEmployees(employees.filter((e) => e.id !== employeeToDelete.id));
-      setEmployeeToDelete(null);
+    if (selectedEmployee) {
+      setEmployees(employees.filter((e) => e.id !== selectedEmployee.id));
+      setSelectedEmployee(null);
       setDeleteDialogOpen(false);
     }
   };
 
+  const openViewDialog = (employee: Employee) => {
+    setSelectedEmployee(employee);
+    setViewDialogOpen(true);
+  }
+
+  const openEditDialog = (employee: Employee) => {
+    setSelectedEmployee(employee);
+    setAddEditDialogOpen(true);
+  }
+
+  const openAddDialog = () => {
+    setSelectedEmployee(null);
+    setAddEditDialogOpen(true);
+  }
+
+
   return (
     <>
       <PageHeader title="Employees" description="Manage your team members.">
-        <Dialog open={isAddDialogOpen} onOpenChange={setAddDialogOpen}>
-          <DialogTrigger asChild>
-            <Button>
-              <PlusCircle className="mr-2 h-4 w-4" />
-              Add Employee
-            </Button>
-          </DialogTrigger>
-          <DialogContent>
-            <DialogHeader>
-              <DialogTitle>Add New Employee</DialogTitle>
-            </DialogHeader>
-            <AddEmployeeForm onSubmit={handleAddEmployee} />
-          </DialogContent>
-        </Dialog>
+        <Button onClick={openAddDialog}>
+          <PlusCircle className="mr-2 h-4 w-4" />
+          Add Employee
+        </Button>
       </PageHeader>
       <Card>
         <CardContent>
@@ -146,8 +160,8 @@ export default function EmployeesPage() {
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
                         <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                        <DropdownMenuItem>View Profile</DropdownMenuItem>
-                        <DropdownMenuItem>Edit</DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => openViewDialog(employee)}>View Profile</DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => openEditDialog(employee)}>Edit</DropdownMenuItem>
                         <DropdownMenuSeparator />
                         <DropdownMenuItem className="text-red-600" onClick={() => openDeleteDialog(employee)}>
                           Delete
@@ -161,16 +175,59 @@ export default function EmployeesPage() {
           </Table>
         </CardContent>
       </Card>
+
+      {/* Add/Edit Dialog */}
+      <Dialog open={isAddEditDialogOpen} onOpenChange={setAddEditDialogOpen}>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>{selectedEmployee ? 'Edit Employee' : 'Add New Employee'}</DialogTitle>
+            </DialogHeader>
+            <AddEmployeeForm onSubmit={handleSaveEmployee} employee={selectedEmployee} />
+          </DialogContent>
+        </Dialog>
+
+      {/* View Profile Dialog */}
+      <Dialog open={isViewDialogOpen} onOpenChange={setViewDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Employee Profile</DialogTitle>
+          </DialogHeader>
+          {selectedEmployee && (
+            <div className="space-y-4 pt-4">
+               <div className="flex items-center gap-4">
+                <Avatar className="h-20 w-20">
+                  <AvatarImage src={selectedEmployee.avatar} alt={selectedEmployee.name} data-ai-hint="person face"/>
+                  <AvatarFallback>{selectedEmployee.name.charAt(0)}</AvatarFallback>
+                </Avatar>
+                <div>
+                    <h3 className="text-xl font-semibold">{selectedEmployee.name}</h3>
+                    <p className="text-muted-foreground">{selectedEmployee.email}</p>
+                </div>
+               </div>
+               <div className="grid grid-cols-2 gap-4 text-sm">
+                <div><span className="font-semibold">Department:</span> {selectedEmployee.department}</div>
+                <div><span className="font-semibold">Role:</span> {selectedEmployee.role}</div>
+                <div><span className="font-semibold">Status:</span> <Badge variant={selectedEmployee.status === 'Active' ? 'default' : 'secondary'} className={selectedEmployee.status === 'Active' ? 'bg-green-100 text-green-800' : ''}>{selectedEmployee.status}</Badge></div>
+                <div><span className="font-semibold">Hire Date:</span> {selectedEmployee.hireDate}</div>
+                <div><span className="font-semibold">Salary:</span> ${selectedEmployee.salary.toLocaleString()}</div>
+               </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
+
+
+      {/* Delete Confirmation Dialog */}
       <AlertDialog open={isDeleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Are you sure?</AlertDialogTitle>
             <AlertDialogDescription>
-              This action cannot be undone. This will permanently delete the employee record for {employeeToDelete?.name}.
+              This action cannot be undone. This will permanently delete the employee record for {selectedEmployee?.name}.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel onClick={() => setSelectedEmployee(null)}>Cancel</AlertDialogCancel>
             <AlertDialogAction onClick={handleDeleteEmployee}>Delete</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
