@@ -66,7 +66,7 @@ export default function LeavePage() {
     };
     setLeaveRequests(currentRequests => [...currentRequests, newRequest]);
     setAddDialogOpen(false);
-  }
+  };
 
   return (
     <>
