@@ -58,7 +58,7 @@ export default function EmployeesPage() {
       // Adding new employee
       const newEmployee: Employee = {
         ...employeeData,
-        id: `EMP${String(employees.length + 1).padStart(3, '0')}`,
+        id: `EMP${String(Date.now()).slice(-6)}`,
         avatar: `https://picsum.photos/seed/${employees.length + 1}/100/100`,
         status: 'Active',
         hireDate: new Date().toISOString().split('T')[0],
