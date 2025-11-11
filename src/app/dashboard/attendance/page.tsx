@@ -23,7 +23,7 @@ import {
 import { Calendar } from '@/components/ui/calendar';
 import { useEmployeeContext } from '@/context/employee-context';
 import { useState, useMemo } from 'react';
-import { format, parseISO } from 'date-fns';
+import { format } from 'date-fns';
 
 const getStatusBadgeVariant = (status: 'Present' | 'Absent' | 'Late') => {
   switch (status) {
@@ -52,7 +52,7 @@ export default function AttendancePage() {
   const filteredAttendance = useMemo(() => {
     return attendanceWithNames.filter(record => {
       const matchesSearch = record.employeeName.toLowerCase().includes(searchQuery.toLowerCase());
-      const matchesDate = !selectedDate || format(parseISO(record.date), 'yyyy-MM-dd') === format(selectedDate, 'yyyy-MM-dd');
+      const matchesDate = !selectedDate || record.date === format(selectedDate, 'yyyy-MM-dd');
       return matchesSearch && matchesDate;
     });
   }, [attendanceWithNames, searchQuery, selectedDate]);
