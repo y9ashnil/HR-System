@@ -11,7 +11,7 @@ import {
 import { PageHeader } from '@/components/page-header';
 import { Button } from '@/components/ui/button';
 import { PlusCircle, MoreHorizontal } from 'lucide-react';
-import { leaveRequests as initialLeaveRequests, LeaveRequest, employees } from '@/lib/mock-data';
+import { leaveRequests as initialLeaveRequests, LeaveRequest } from '@/lib/mock-data';
 import { Badge } from '@/components/ui/badge';
 import {
   DropdownMenu,
@@ -30,6 +30,7 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog';
 import { AddLeaveRequestForm } from '@/components/add-leave-request-form';
+import { useEmployeeContext } from '@/context/employee-context';
 
 const getStatusBadgeVariant = (status: 'Pending' | 'Approved' | 'Rejected') => {
   switch (status) {
@@ -43,6 +44,7 @@ const getStatusBadgeVariant = (status: 'Pending' | 'Approved' | 'Rejected') => {
 };
 
 export default function LeavePage() {
+  const { employees } = useEmployeeContext();
   const [leaveRequests, setLeaveRequests] = useState<LeaveRequest[]>(initialLeaveRequests);
   const [isAddDialogOpen, setAddDialogOpen] = useState(false);
 
