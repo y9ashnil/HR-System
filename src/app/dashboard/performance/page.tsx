@@ -1,3 +1,5 @@
+'use client';
+
 import {
   Table,
   TableBody,
@@ -9,15 +11,38 @@ import {
 import { PageHeader } from '@/components/page-header';
 import { Button } from '@/components/ui/button';
 import { PlusCircle, MoreHorizontal, Star } from 'lucide-react';
-import { performanceReviews } from '@/lib/mock-data';
+import {
+  performanceReviews as initialPerformanceReviews,
+  PerformanceReview,
+} from '@/lib/mock-data';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuTrigger,
+  DropdownMenuSeparator,
 } from '@/components/ui/dropdown-menu';
 import { Card, CardContent } from '@/components/ui/card';
+import { useState } from 'react';
+import { useEmployeeContext } from '@/context/employee-context';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import { AddReviewForm, AddReviewFormValues } from '@/components/add-review-form';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 
 const Rating = ({ rating }: { rating: number }) => (
   <div className="flex items-center gap-1">
@@ -25,7 +50,9 @@ const Rating = ({ rating }: { rating: number }) => (
       <Star
         key={i}
         className={`h-4 w-4 ${
-          i < Math.floor(rating) ? 'text-yellow-400 fill-yellow-400' : 'text-gray-300'
+          i < Math.floor(rating)
+            ? 'text-yellow-400 fill-yellow-400'
+            : 'text-gray-300'
         }`}
       />
     ))}
@@ -34,13 +61,75 @@ const Rating = ({ rating }: { rating: number }) => (
 );
 
 export default function PerformancePage() {
+  const { employees } = useEmployeeContext();
+  const [reviews, setReviews] = useState(initialPerformanceReviews);
+  const [isAddEditDialogOpen, setAddEditDialogOpen] = useState(false);
+  const [isViewDialogOpen, setViewDialogOpen] = useState(false);
+  const [isDeleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [selectedReview, setSelectedReview] = useState<PerformanceReview | null>(null);
+
+  const handleSaveReview = (reviewData: AddReviewFormValues) => {
+    const employee = employees.find(e => e.id === reviewData.employeeId);
+    if (!employee) return;
+
+    if (selectedReview) {
+      // Editing
+      setReviews(
+        reviews.map(r =>
+          r.id === selectedReview.id
+            ? { ...r, ...reviewData, employeeName: employee.name }
+            : r
+        )
+      );
+    } else {
+      // Adding
+      const newReview: PerformanceReview = {
+        ...reviewData,
+        id: `PR${String(Date.now()).slice(-6)}`,
+        employeeName: employee.name,
+        reviewDate: new Date().toISOString().split('T')[0],
+      };
+      setReviews([...reviews, newReview]);
+    }
+    setAddEditDialogOpen(false);
+    setSelectedReview(null);
+  };
+
+  const openViewDialog = (review: PerformanceReview) => {
+    setSelectedReview(review);
+    setViewDialogOpen(true);
+  };
+
+  const openEditDialog = (review: PerformanceReview) => {
+    setSelectedReview(review);
+    setAddEditDialogOpen(true);
+  };
+  
+  const openAddDialog = () => {
+    setSelectedReview(null);
+    setAddEditDialogOpen(true);
+  };
+  
+  const openDeleteDialog = (review: PerformanceReview) => {
+    setSelectedReview(review);
+    setDeleteDialogOpen(true);
+  };
+
+  const handleDeleteReview = () => {
+    if (selectedReview) {
+      setReviews(reviews.filter((r) => r.id !== selectedReview.id));
+      setSelectedReview(null);
+      setDeleteDialogOpen(false);
+    }
+  };
+
   return (
     <>
       <PageHeader
         title="Performance Reviews"
         description="Track and manage employee performance."
       >
-        <Button>
+        <Button onClick={openAddDialog}>
           <PlusCircle className="mr-2 h-4 w-4" />
           New Review
         </Button>
@@ -60,7 +149,7 @@ export default function PerformancePage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {performanceReviews.map((review) => (
+              {reviews.map((review) => (
                 <TableRow key={review.id}>
                   <TableCell className="font-medium">
                     {review.employeeName}
@@ -84,8 +173,10 @@ export default function PerformancePage() {
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
                         <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                        <DropdownMenuItem>View Details</DropdownMenuItem>
-                        <DropdownMenuItem>Edit</DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => openViewDialog(review)}>View Details</DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => openEditDialog(review)}>Edit</DropdownMenuItem>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuItem className="text-red-600" onClick={() => openDeleteDialog(review)}>Delete</DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
                   </TableCell>
@@ -95,6 +186,55 @@ export default function PerformancePage() {
           </Table>
         </CardContent>
       </Card>
+
+      {/* Add/Edit Dialog */}
+      <Dialog open={isAddEditDialogOpen} onOpenChange={setAddEditDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{selectedReview ? 'Edit Review' : 'Add New Review'}</DialogTitle>
+          </DialogHeader>
+          <AddReviewForm onSubmit={handleSaveReview} review={selectedReview} employees={employees} />
+        </DialogContent>
+      </Dialog>
+      
+      {/* View Details Dialog */}
+      <Dialog open={isViewDialogOpen} onOpenChange={setViewDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Review Details</DialogTitle>
+          </DialogHeader>
+          {selectedReview && (
+            <div className="space-y-4 pt-4">
+              <div className="grid grid-cols-2 gap-4 text-sm">
+                <div><span className="font-semibold">Employee:</span> {selectedReview.employeeName}</div>
+                <div><span className="font-semibold">Reviewer:</span> {selectedReview.reviewer}</div>
+                <div><span className="font-semibold">Date:</span> {selectedReview.reviewDate}</div>
+                <div><span className="font-semibold">Rating:</span> <Rating rating={selectedReview.rating} /></div>
+              </div>
+              <div>
+                <h4 className="font-semibold text-sm">Summary</h4>
+                <p className="text-sm text-muted-foreground mt-1">{selectedReview.summary}</p>
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
+      
+      {/* Delete Confirmation Dialog */}
+      <AlertDialog open={isDeleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This action cannot be undone. This will permanently delete the performance review for {selectedReview?.employeeName}.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel onClick={() => setSelectedReview(null)}>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={handleDeleteReview}>Delete</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </>
   );
 }
