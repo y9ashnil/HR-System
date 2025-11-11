@@ -9,7 +9,6 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { PageHeader } from '@/components/page-header';
-import { attendance as initialAttendance, Employee } from '@/lib/mock-data';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -24,6 +23,14 @@ import { Calendar } from '@/components/ui/calendar';
 import { useEmployeeContext } from '@/context/employee-context';
 import { useState, useMemo } from 'react';
 import { format } from 'date-fns';
+
+type Attendance = {
+  id: string;
+  employeeId: string;
+  employeeName: string;
+  date: string;
+  status: 'Present' | 'Absent' | 'Late';
+};
 
 const getStatusBadgeVariant = (status: 'Present' | 'Absent' | 'Late') => {
   switch (status) {
@@ -41,21 +48,25 @@ export default function AttendancePage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedDate, setSelectedDate] = useState<Date | undefined>();
 
-  const attendanceWithNames = useMemo(() => {
-    const employeeMap = new Map(employees.map((e: Employee) => [e.id, e.name]));
-    return initialAttendance.map(record => ({
-      ...record,
-      employeeName: employeeMap.get(record.employeeId) || 'Unknown Employee',
+  const attendanceData = useMemo(() => {
+    const statuses: ('Present' | 'Absent' | 'Late')[] = ['Present', 'Late', 'Absent', 'Present', 'Present'];
+    // Generate mock attendance for all employees
+    return employees.map((employee, index) => ({
+      id: `AT${employee.id}`,
+      employeeId: employee.id,
+      employeeName: employee.name,
+      date: '2024-07-28', // Using a consistent mock date
+      status: statuses[index % statuses.length],
     }));
   }, [employees]);
 
   const filteredAttendance = useMemo(() => {
-    return attendanceWithNames.filter(record => {
+    return attendanceData.filter(record => {
       const matchesSearch = record.employeeName.toLowerCase().includes(searchQuery.toLowerCase());
       const matchesDate = !selectedDate || record.date === format(selectedDate, 'yyyy-MM-dd');
       return matchesSearch && matchesDate;
     });
-  }, [attendanceWithNames, searchQuery, selectedDate]);
+  }, [attendanceData, searchQuery, selectedDate]);
 
   return (
     <>
