@@ -24,9 +24,9 @@ import {
 } from '@/components/ui/table';
 import { PageHeader } from '@/components/page-header';
 import { Badge } from '@/components/ui/badge';
-import { leaveRequests } from '@/lib/mock-data';
 import { Users, UserMinus, FileText } from 'lucide-react';
 import { useEmployeeContext } from '@/context/employee-context';
+import { useLeaveRequestContext } from '@/context/leave-request-context';
 
 const chartData = [
   { name: 'Mon', total: Math.floor(Math.random() * 50) + 20 },
@@ -40,6 +40,7 @@ const chartData = [
 
 export default function DashboardPage() {
   const { employees } = useEmployeeContext();
+  const { leaveRequests } = useLeaveRequestContext();
   const totalEmployees = employees.length;
   const onLeave = employees.filter((e) => e.status === 'On Leave').length;
   const pendingRequests = leaveRequests.filter((lr) => lr.status === 'Pending').length;

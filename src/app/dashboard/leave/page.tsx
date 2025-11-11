@@ -11,7 +11,7 @@ import {
 import { PageHeader } from '@/components/page-header';
 import { Button } from '@/components/ui/button';
 import { PlusCircle, MoreHorizontal } from 'lucide-react';
-import { leaveRequests as initialLeaveRequests, LeaveRequest } from '@/lib/mock-data';
+import { LeaveRequest } from '@/lib/mock-data';
 import { Badge } from '@/components/ui/badge';
 import {
   DropdownMenu,
@@ -31,6 +31,7 @@ import {
 } from '@/components/ui/dialog';
 import { AddLeaveRequestForm } from '@/components/add-leave-request-form';
 import { useEmployeeContext } from '@/context/employee-context';
+import { useLeaveRequestContext } from '@/context/leave-request-context';
 
 const getStatusBadgeVariant = (status: 'Pending' | 'Approved' | 'Rejected') => {
   switch (status) {
@@ -44,14 +45,27 @@ const getStatusBadgeVariant = (status: 'Pending' | 'Approved' | 'Rejected') => {
 };
 
 export default function LeavePage() {
-  const { employees } = useEmployeeContext();
-  const [leaveRequests, setLeaveRequests] = useState<LeaveRequest[]>(initialLeaveRequests);
+  const { employees, setEmployees } = useEmployeeContext();
+  const { leaveRequests, setLeaveRequests } = useLeaveRequestContext();
   const [isAddDialogOpen, setAddDialogOpen] = useState(false);
 
   const handleUpdateRequestStatus = (id: string, status: 'Approved' | 'Rejected') => {
-    setLeaveRequests(currentRequests =>
-      currentRequests.map(req => (req.id === id ? { ...req, status } : req))
-    );
+    let employeeIdToUpdate: string | undefined;
+
+    const updatedRequests = leaveRequests.map(req => {
+      if (req.id === id) {
+        if (status === 'Approved') {
+            employeeIdToUpdate = req.employeeId;
+        }
+        return { ...req, status };
+      }
+      return req;
+    });
+    setLeaveRequests(updatedRequests);
+
+    if (employeeIdToUpdate) {
+        setEmployees(currentEmployees => currentEmployees.map(emp => emp.id === employeeIdToUpdate ? { ...emp, status: 'On Leave' } : emp));
+    }
   };
 
   const handleAddLeaveRequest = (newRequestData: Omit<LeaveRequest, 'id' | 'status' | 'employeeName'>) => {
@@ -60,7 +74,7 @@ export default function LeavePage() {
 
     const newRequest: LeaveRequest = {
       ...newRequestData,
-      id: `LR${String(leaveRequests.length + 1).padStart(3, '0')}`,
+      id: `LR${String(Date.now()).slice(-6)}`,
       employeeName: employee.name,
       status: 'Pending',
     };
