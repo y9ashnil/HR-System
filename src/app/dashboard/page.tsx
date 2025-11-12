@@ -27,8 +27,9 @@ import { Badge } from '@/components/ui/badge';
 import { Users, UserMinus, FileText } from 'lucide-react';
 import { useEmployeeContext } from '@/context/employee-context';
 import { useLeaveRequestContext } from '@/context/leave-request-context';
+import { useEffect, useState } from 'react';
 
-const chartData = [
+const generateChartData = () => [
   { name: 'Mon', total: Math.floor(Math.random() * 50) + 20 },
   { name: 'Tue', total: Math.floor(Math.random() * 50) + 20 },
   { name: 'Wed', total: Math.floor(Math.random() * 50) + 20 },
@@ -38,9 +39,16 @@ const chartData = [
   { name: 'Sun', total: Math.floor(Math.random() * 5) },
 ];
 
+
 export default function DashboardPage() {
   const { employees } = useEmployeeContext();
   const { leaveRequests } = useLeaveRequestContext();
+  const [chartData, setChartData] = useState<any[]>([]);
+
+  useEffect(() => {
+    setChartData(generateChartData());
+  }, []);
+  
   const totalEmployees = employees.length;
   const onLeave = employees.filter((e) => e.status === 'On Leave').length;
   const pendingRequests = leaveRequests.filter((lr) => lr.status === 'Pending').length;
