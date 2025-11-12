@@ -43,6 +43,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
+import { useAuth } from '@/context/auth-context';
 
 const Rating = ({ rating }: { rating: number }) => (
   <div className="flex items-center gap-1">
@@ -62,11 +63,13 @@ const Rating = ({ rating }: { rating: number }) => (
 
 export default function PerformancePage() {
   const { employees } = useEmployeeContext();
+  const { user } = useAuth();
   const [reviews, setReviews] = useState(initialPerformanceReviews);
   const [isAddEditDialogOpen, setAddEditDialogOpen] = useState(false);
   const [isViewDialogOpen, setViewDialogOpen] = useState(false);
   const [isDeleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [selectedReview, setSelectedReview] = useState<PerformanceReview | null>(null);
+  const isAdmin = user?.role === 'admin';
 
   const handleSaveReview = (reviewData: AddReviewFormValues) => {
     const employee = employees.find(e => e.id === reviewData.employeeId);
@@ -129,10 +132,12 @@ export default function PerformancePage() {
         title="Performance Reviews"
         description="Track and manage employee performance."
       >
-        <Button onClick={openAddDialog}>
-          <PlusCircle className="mr-2 h-4 w-4" />
-          New Review
-        </Button>
+        {isAdmin && (
+          <Button onClick={openAddDialog}>
+            <PlusCircle className="mr-2 h-4 w-4" />
+            New Review
+          </Button>
+        )}
       </PageHeader>
       <Card>
         <CardContent>
@@ -174,9 +179,13 @@ export default function PerformancePage() {
                       <DropdownMenuContent align="end">
                         <DropdownMenuLabel>Actions</DropdownMenuLabel>
                         <DropdownMenuItem onClick={() => openViewDialog(review)}>View Details</DropdownMenuItem>
-                        <DropdownMenuItem onClick={() => openEditDialog(review)}>Edit</DropdownMenuItem>
-                        <DropdownMenuSeparator />
-                        <DropdownMenuItem className="text-red-600" onClick={() => openDeleteDialog(review)}>Delete</DropdownMenuItem>
+                        {isAdmin && (
+                            <>
+                                <DropdownMenuItem onClick={() => openEditDialog(review)}>Edit</DropdownMenuItem>
+                                <DropdownMenuSeparator />
+                                <DropdownMenuItem className="text-red-600" onClick={() => openDeleteDialog(review)}>Delete</DropdownMenuItem>
+                            </>
+                        )}
                       </DropdownMenuContent>
                     </DropdownMenu>
                   </TableCell>

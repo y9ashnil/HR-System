@@ -24,6 +24,7 @@ import { useEmployeeContext } from '@/context/employee-context';
 import { useState } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { UpdateSalaryForm, UpdateSalaryFormValues } from '@/components/update-salary-form';
+import { useAuth } from '@/context/auth-context';
 
 const formatCurrency = (amount: number) => {
   return new Intl.NumberFormat('en-US', {
@@ -34,9 +35,11 @@ const formatCurrency = (amount: number) => {
 
 export default function SalariesPage() {
   const { employees, setEmployees } = useEmployeeContext();
+  const { user } = useAuth();
   const [isUpdateDialogOpen, setUpdateDialogOpen] = useState(false);
   const [isHistoryDialogOpen, setHistoryDialogOpen] = useState(false);
   const [selectedEmployee, setSelectedEmployee] = useState<Employee | null>(null);
+  const isAdmin = user?.role === 'admin';
 
   const handleOpenUpdateDialog = (employee: Employee) => {
     setSelectedEmployee(employee);
@@ -106,7 +109,7 @@ export default function SalariesPage() {
                       <DropdownMenuContent align="end">
                         <DropdownMenuLabel>Actions</DropdownMenuLabel>
                         <DropdownMenuItem onClick={() => handleOpenHistoryDialog(employee)}>View History</DropdownMenuItem>
-                        <DropdownMenuItem onClick={() => handleOpenUpdateDialog(employee)}>Update Salary</DropdownMenuItem>
+                        {isAdmin && <DropdownMenuItem onClick={() => handleOpenUpdateDialog(employee)}>Update Salary</DropdownMenuItem>}
                       </DropdownMenuContent>
                     </DropdownMenu>
                   </TableCell>

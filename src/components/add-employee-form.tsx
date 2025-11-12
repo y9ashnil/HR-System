@@ -22,7 +22,7 @@ import {
 } from '@/components/ui/select';
 import { Employee } from '@/lib/mock-data';
 import { useEffect } from 'react';
-import { PlaceHolderImages } from '@/lib/placeholder-images';
+import { useAuth } from '@/context/auth-context';
 
 const formSchema = z.object({
   name: z.string().min(1, { message: 'Name is required.' }),
@@ -40,6 +40,9 @@ interface AddEmployeeFormProps {
 }
 
 export function AddEmployeeForm({ onSubmit, employee }: AddEmployeeFormProps) {
+  const { user } = useAuth();
+  const isAdmin = user?.role === 'admin';
+  
   const form = useForm<AddEmployeeFormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: employee || {
@@ -143,7 +146,7 @@ export function AddEmployeeForm({ onSubmit, employee }: AddEmployeeFormProps) {
             </FormItem>
           )}
         />
-        <Button type="submit" className="w-full">
+        <Button type="submit" className="w-full" disabled={!isAdmin}>
           {employee ? 'Save Changes' : 'Add Employee'}
         </Button>
       </form>

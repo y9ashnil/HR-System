@@ -42,10 +42,12 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { useEmployeeContext } from '@/context/employee-context';
-import { PlaceHolderImages } from '@/lib/placeholder-images';
+import { useAuth } from '@/context/auth-context';
+
 
 export default function EmployeesPage() {
   const { employees, setEmployees } = useEmployeeContext();
+  const { user } = useAuth();
   const [isAddEditDialogOpen, setAddEditDialogOpen] = useState(false);
   const [isDeleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [isViewDialogOpen, setViewDialogOpen] = useState(false);
@@ -64,7 +66,7 @@ export default function EmployeesPage() {
         status: 'Active',
         hireDate: new Date().toISOString().split('T')[0],
       };
-      setEmployees([...employees, newEmployee]);
+      setEmployees(current => [...current, newEmployee]);
     }
     setAddEditDialogOpen(false);
     setSelectedEmployee(null);
@@ -98,14 +100,18 @@ export default function EmployeesPage() {
     setAddEditDialogOpen(true);
   }
 
+  const isAdmin = user?.role === 'admin';
+
 
   return (
     <>
       <PageHeader title="Employees" description="Manage your team members.">
-        <Button onClick={openAddDialog}>
-          <PlusCircle className="mr-2 h-4 w-4" />
-          Add Employee
-        </Button>
+        {isAdmin && (
+            <Button onClick={openAddDialog}>
+              <PlusCircle className="mr-2 h-4 w-4" />
+              Add Employee
+            </Button>
+        )}
       </PageHeader>
       <Card>
         <CardContent>
@@ -162,11 +168,15 @@ export default function EmployeesPage() {
                       <DropdownMenuContent align="end">
                         <DropdownMenuLabel>Actions</DropdownMenuLabel>
                         <DropdownMenuItem onClick={() => openViewDialog(employee)}>View Profile</DropdownMenuItem>
-                        <DropdownMenuItem onClick={() => openEditDialog(employee)}>Edit</DropdownMenuItem>
-                        <DropdownMenuSeparator />
-                        <DropdownMenuItem className="text-red-600" onClick={() => openDeleteDialog(employee)}>
-                          Delete
-                        </DropdownMenuItem>
+                        {isAdmin && (
+                          <>
+                            <DropdownMenuItem onClick={() => openEditDialog(employee)}>Edit</DropdownMenuItem>
+                            <DropdownMenuSeparator />
+                            <DropdownMenuItem className="text-red-600" onClick={() => openDeleteDialog(employee)}>
+                              Delete
+                            </DropdownMenuItem>
+                          </>
+                        )}
                       </DropdownMenuContent>
                     </DropdownMenu>
                   </TableCell>

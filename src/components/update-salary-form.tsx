@@ -15,6 +15,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Employee } from '@/lib/mock-data';
 import { useEffect } from 'react';
+import { useAuth } from '@/context/auth-context';
 
 const formSchema = z.object({
   newSalary: z.coerce.number().min(0, { message: 'Salary must be a positive number.' }),
@@ -28,6 +29,9 @@ interface UpdateSalaryFormProps {
 }
 
 export function UpdateSalaryForm({ onSubmit, employee }: UpdateSalaryFormProps) {
+  const { user } = useAuth();
+  const isAdmin = user?.role === 'admin';
+  
   const form = useForm<UpdateSalaryFormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -58,7 +62,7 @@ export function UpdateSalaryForm({ onSubmit, employee }: UpdateSalaryFormProps) 
             </FormItem>
           )}
         />
-        <Button type="submit" className="w-full">
+        <Button type="submit" className="w-full" disabled={!isAdmin}>
           Save New Salary
         </Button>
       </form>

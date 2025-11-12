@@ -8,12 +8,15 @@ import { Button } from "@/components/ui/button";
 import { Loader2, Sparkles } from "lucide-react";
 import { suggestPolicies } from "@/ai/flows/policy-suggestion";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { useAuth } from "@/context/auth-context";
 
 export default function PoliciesPage() {
   const [prompt, setPrompt] = useState("");
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState("");
   const [error, setError] = useState("");
+  const { user } = useAuth();
+  const isAdmin = user?.role === 'admin';
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -58,10 +61,11 @@ export default function PoliciesPage() {
                   value={prompt}
                   onChange={(e) => setPrompt(e.target.value)}
                   rows={8}
+                  disabled={!isAdmin}
                 />
               </CardContent>
               <CardFooter>
-                <Button type="submit" disabled={loading || !prompt} className="w-full">
+                <Button type="submit" disabled={loading || !prompt || !isAdmin} className="w-full">
                   {loading ? (
                     <>
                       <Loader2 className="mr-2 h-4 w-4 animate-spin" />

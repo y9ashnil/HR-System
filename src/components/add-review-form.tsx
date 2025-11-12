@@ -24,6 +24,7 @@ import { Employee, PerformanceReview } from '@/lib/mock-data';
 import { useEffect } from 'react';
 import { Textarea } from './ui/textarea';
 import { Slider } from './ui/slider';
+import { useAuth } from '@/context/auth-context';
 
 const formSchema = z.object({
   employeeId: z.string().min(1, { message: 'Employee is required.' }),
@@ -41,6 +42,9 @@ interface AddReviewFormProps {
 }
 
 export function AddReviewForm({ onSubmit, review, employees }: AddReviewFormProps) {
+  const { user } = useAuth();
+  const isAdmin = user?.role === 'admin';
+
   const form = useForm<AddReviewFormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: review || {
@@ -133,7 +137,7 @@ export function AddReviewForm({ onSubmit, review, employees }: AddReviewFormProp
             </FormItem>
           )}
         />
-        <Button type="submit" className="w-full">
+        <Button type="submit" className="w-full" disabled={!isAdmin}>
           {review ? 'Save Changes' : 'Submit Review'}
         </Button>
       </form>

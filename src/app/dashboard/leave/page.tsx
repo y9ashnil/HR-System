@@ -32,6 +32,7 @@ import {
 import { AddLeaveRequestForm } from '@/components/add-leave-request-form';
 import { useEmployeeContext } from '@/context/employee-context';
 import { useLeaveRequestContext } from '@/context/leave-request-context';
+import { useAuth } from '@/context/auth-context';
 
 const getStatusBadgeVariant = (status: 'Pending' | 'Approved' | 'Rejected') => {
   switch (status) {
@@ -47,7 +48,9 @@ const getStatusBadgeVariant = (status: 'Pending' | 'Approved' | 'Rejected') => {
 export default function LeavePage() {
   const { employees, setEmployees } = useEmployeeContext();
   const { leaveRequests, setLeaveRequests } = useLeaveRequestContext();
+  const { user } = useAuth();
   const [isAddDialogOpen, setAddDialogOpen] = useState(false);
+  const isAdmin = user?.role === 'admin';
 
   const handleUpdateRequestStatus = (id: string, status: 'Approved' | 'Rejected') => {
     let employeeIdToUpdate: string | undefined;
@@ -63,7 +66,7 @@ export default function LeavePage() {
     });
     setLeaveRequests(updatedRequests);
 
-    if (employeeIdToUpdate) {
+    if (status === 'Approved' && employeeIdToUpdate) {
         setEmployees(currentEmployees => currentEmployees.map(emp => emp.id === employeeIdToUpdate ? { ...emp, status: 'On Leave' } : emp));
     }
   };
@@ -133,23 +136,25 @@ export default function LeavePage() {
                     </Badge>
                   </TableCell>
                   <TableCell>
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <Button
-                          aria-haspopup="true"
-                          size="icon"
-                          variant="ghost"
-                        >
-                          <MoreHorizontal className="h-4 w-4" />
-                          <span className="sr-only">Toggle menu</span>
-                        </Button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end">
-                        <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                        <DropdownMenuItem disabled={request.status === 'Approved'} onClick={() => handleUpdateRequestStatus(request.id, 'Approved')}>Approve</DropdownMenuItem>
-                        <DropdownMenuItem disabled={request.status === 'Rejected'} onClick={() => handleUpdateRequestStatus(request.id, 'Rejected')}>Reject</DropdownMenuItem>
-                      </DropdownMenuContent>
-                    </DropdownMenu>
+                    {isAdmin && (
+                         <DropdownMenu>
+                         <DropdownMenuTrigger asChild>
+                           <Button
+                             aria-haspopup="true"
+                             size="icon"
+                             variant="ghost"
+                           >
+                             <MoreHorizontal className="h-4 w-4" />
+                             <span className="sr-only">Toggle menu</span>
+                           </Button>
+                         </DropdownMenuTrigger>
+                         <DropdownMenuContent align="end">
+                           <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                           <DropdownMenuItem disabled={request.status === 'Approved'} onClick={() => handleUpdateRequestStatus(request.id, 'Approved')}>Approve</DropdownMenuItem>
+                           <DropdownMenuItem disabled={request.status === 'Rejected'} onClick={() => handleUpdateRequestStatus(request.id, 'Rejected')}>Reject</DropdownMenuItem>
+                         </DropdownMenuContent>
+                       </DropdownMenu>
+                    )}
                   </TableCell>
                 </TableRow>
               ))}
