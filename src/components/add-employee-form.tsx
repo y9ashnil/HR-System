@@ -22,6 +22,7 @@ import {
 } from '@/components/ui/select';
 import { Employee } from '@/lib/mock-data';
 import { useEffect } from 'react';
+import { PlaceHolderImages } from '@/lib/placeholder-images';
 
 const formSchema = z.object({
   name: z.string().min(1, { message: 'Name is required.' }),

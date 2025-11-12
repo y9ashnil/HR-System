@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { LogOut, User } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { PlaceHolderImages } from "@/lib/placeholder-images";
 
 export function UserNav() {
   const router = useRouter();
@@ -25,7 +26,7 @@ export function UserNav() {
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" className="relative h-9 w-9 rounded-full">
           <Avatar className="h-9 w-9">
-            <AvatarImage src="https://picsum.photos/seed/hr-user/100/100" alt="HR Manager" data-ai-hint="person face" />
+            <AvatarImage src={PlaceHolderImages[0].imageUrl} alt="HR Manager" data-ai-hint="person face" />
             <AvatarFallback>HR</AvatarFallback>
           </Avatar>
         </Button>

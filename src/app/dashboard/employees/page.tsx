@@ -42,6 +42,7 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { useEmployeeContext } from '@/context/employee-context';
+import { PlaceHolderImages } from '@/lib/placeholder-images';
 
 export default function EmployeesPage() {
   const { employees, setEmployees } = useEmployeeContext();
@@ -58,8 +59,8 @@ export default function EmployeesPage() {
       // Adding new employee
       const newEmployee: Employee = {
         ...employeeData,
-        id: `EMP${String(Date.now()).slice(-6)}`,
-        avatar: `https://picsum.photos/seed/${employees.length + 1}/100/100`,
+        id: `EMP${Date.now()}`,
+        avatar: `https://picsum.photos/seed/${Date.now()}/100/100`,
         status: 'Active',
         hireDate: new Date().toISOString().split('T')[0],
       };

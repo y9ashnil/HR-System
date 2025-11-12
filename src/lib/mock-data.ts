@@ -1,3 +1,5 @@
+import { PlaceHolderImages } from "./placeholder-images";
+
 export type Employee = {
   id: string;
   name: string;
@@ -15,7 +17,7 @@ export const employees: Employee[] = [
     id: 'EMP001',
     name: 'Alice Johnson',
     email: 'alice.j@synergy.com',
-    avatar: 'https://picsum.photos/seed/1/100/100',
+    avatar: PlaceHolderImages[1].imageUrl,
     department: 'Engineering',
     role: 'Senior Frontend Developer',
     status: 'Active',
@@ -26,7 +28,7 @@ export const employees: Employee[] = [
     id: 'EMP002',
     name: 'Bob Williams',
     email: 'bob.w@synergy.com',
-    avatar: 'https://picsum.photos/seed/2/100/100',
+    avatar: PlaceHolderImages[2].imageUrl,
     department: 'Marketing',
     role: 'Marketing Manager',
     status: 'Active',
@@ -37,7 +39,7 @@ export const employees: Employee[] = [
     id: 'EMP003',
     name: 'Charlie Brown',
     email: 'charlie.b@synergy.com',
-    avatar: 'https://picsum.photos/seed/3/100/100',
+    avatar: PlaceHolderImages[3].imageUrl,
     department: 'Sales',
     role: 'Sales Executive',
     status: 'On Leave',
@@ -48,7 +50,7 @@ export const employees: Employee[] = [
     id: 'EMP004',
     name: 'Diana Miller',
     email: 'diana.m@synergy.com',
-    avatar: 'https://picsum.photos/seed/4/100/100',
+    avatar: PlaceHolderImages[4].imageUrl,
     department: 'HR',
     role: 'HR Generalist',
     status: 'Active',
@@ -59,7 +61,7 @@ export const employees: Employee[] = [
     id: 'EMP005',
     name: 'Ethan Davis',
     email: 'ethan.d@synergy.com',
-    avatar: 'https://picsum.photos/seed/5/100/100',
+    avatar: PlaceHolderImages[5].imageUrl,
     department: 'Engineering',
     role: 'DevOps Engineer',
     status: 'Active',
